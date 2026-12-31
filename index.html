@@ -61,9 +61,9 @@ const $=i=>document.getElementById(i),bao=(s,x)=>{$('tb').textContent=s;$('tb').
 let auth,A,khoa,dangMo=0;const COTHU=true;let daHoi=0;
 const LOI={'auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập. Bấm nút để thử lại.','auth/cancelled-popup-request':'Bấm nút để thử lại.','auth/popup-blocked':'Trình duyệt đang chặn cửa sổ đăng nhập. Hãy mở trang bằng Safari hoặc Chrome và cho phép cửa sổ bật lên.','auth/unauthorized-domain':'Tên miền '+location.hostname+' chưa được thêm vào Authorized domains trong Firebase.','auth/operation-not-allowed':'Chưa bật đăng nhập Google trong Firebase (Authentication > Sign-in method).','auth/configuration-not-found':'Chưa bật Authentication trong Firebase.','auth/network-request-failed':'Mất kết nối mạng. Thử lại sau.'};
 const loi=e=>LOI[e.code]||('Có lỗi: '+(e.code||e.message));
-window.giaiMa=async ten=>{const r=await fetch(ten);if(!r.ok)throw Error('Thiếu file '+ten);const b=new Uint8Array(await r.arrayBuffer());return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(ten)},khoa,b.slice(12)))};
+window.giaiMa=async ten=>{const r=await fetch(ten,{cache:'no-cache'});if(!r.ok)throw Error('Thiếu file '+ten);const b=new Uint8Array(await r.arrayBuffer());return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(ten)},khoa,b.slice(12)))};
 async function thu(){if(dangMo)return;dangMo=1;$('hb').disabled=true;bao('Đang mở bài học thử…');
- try{const r=await fetch('hoc-thu.json');if(!r.ok)throw Error('Thiếu file hoc-thu.json');const o=await r.json();window.THU={mota:o.mota,dem:o.dem,lt:o.lt};
+ try{const r=await fetch('hoc-thu.json',{cache:'no-cache'});if(!r.ok)throw Error('Thiếu file hoc-thu.json');const o=await r.json();window.THU={mota:o.mota,dem:o.dem,lt:o.lt};
   $('cong').remove();document.body.insertAdjacentHTML('afterbegin',o.body+['meta-hk1','meta-hk2','phu'].map(i=>'<script type="application/json" id="'+i+'"><\/script>').join(''));
   $('meta-hk1').textContent=o.m1;$('meta-hk2').textContent='[]';$('phu').textContent=o.phu||'{}';
   const c=document.createElement('script');c.textContent=o.code;document.body.appendChild(c);
